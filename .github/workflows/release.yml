@@ -22,17 +22,17 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Accept Android SDK Licenses
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Generate Release Keystore & Sign Release APK
         run: |
+          chmod +x gradlew
           keytool -genkeypair -v \
             -keystore release.jks \
             -alias pixelapplock \
@@ -44,7 +44,7 @@ jobs:
             -Pandroid.injected.signing.store.password=android123 \
             -Pandroid.injected.signing.key.alias=pixelapplock \
             -Pandroid.injected.signing.key.password=android123
-          cp app/build/outputs/apk/release/app-release.apk PixelAppLock-${{ github.ref_name }}.apk
+          cp app/build/outputs/apk/release/app-release.apk "PixelAppLock-${{ github.ref_name }}.apk"
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
