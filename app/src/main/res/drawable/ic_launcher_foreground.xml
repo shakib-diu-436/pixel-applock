@@ -1,0 +1,90 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Shield -->
+    <path
+        android:pathData="M54,24 L77,33.5 V52.5 C77,67.5 67.2,78.8 54,84 C40.8,78.8 31,67.5 31,52.5 V33.5 Z"
+        android:strokeWidth="2.4">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="77"
+                android:endY="84"
+                android:startX="31"
+                android:startY="24"
+                android:type="linear">
+                <item
+                    android:color="#FF1C2742"
+                    android:offset="0" />
+                <item
+                    android:color="#FF121A2E"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="77"
+                android:endY="84"
+                android:startX="31"
+                android:startY="24"
+                android:type="linear">
+                <item
+                    android:color="#FF7AA2F7"
+                    android:offset="0" />
+                <item
+                    android:color="#FF4FD6BE"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Padlock Shackle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M45.5,48.5 V43 C45.5,38.3 49.3,34.5 54,34.5 C58.7,34.5 62.5,38.3 62.5,43 V48.5"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="63"
+                android:endY="48"
+                android:startX="45"
+                android:startY="34"
+                android:type="linear">
+                <item
+                    android:color="#FFA6C8FF"
+                    android:offset="0" />
+                <item
+                    android:color="#FF4FD6BE"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Padlock Body -->
+    <path android:pathData="M43,48 H65 C66.7,48 68,49.3 68,51 V66 C68,67.7 66.7,69 65,69 H43 C41.3,69 40,67.7 40,66 V51 C40,49.3 41.3,48 43,48 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="68"
+                android:endY="69"
+                android:startX="40"
+                android:startY="48"
+                android:type="linear">
+                <item
+                    android:color="#FF7AA2F7"
+                    android:offset="0" />
+                <item
+                    android:color="#FF4FD6BE"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Keyhole / Biometric Core -->
+    <path
+        android:fillColor="#FF0F1526"
+        android:pathData="M54,54.2 C52.1,54.2 50.6,55.7 50.6,57.6 C50.6,58.9 51.3,60 52.4,60.6 L51.8,64.2 H56.2 L55.6,60.6 C56.7,60 57.4,58.9 57.4,57.6 C57.4,55.7 55.9,54.2 54,54.2 Z" />
+</vector>

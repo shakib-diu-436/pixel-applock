@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel AppLock</string>
+    <string name="accessibility_service_label">Pixel AppLock Guard</string>
+    <string name="accessibility_service_description">Detects when a locked app opens so Pixel AppLock can ask for your PIN or fingerprint.</string>
+</resources>
