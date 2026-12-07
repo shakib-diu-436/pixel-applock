@@ -21,8 +21,7 @@ Download the latest APK from the **[Releases](https://github.com/shakib-diu-436/
 2. Set and confirm your **4-digit PIN**.
 3. Tap **Enable** and turn on **Pixel AppLock Guard** in Accessibility settings.
    - *Note for Android 13+:* If Accessibility says *"Restricted setting"*, open **App Info → ⋮ (top right) → Allow restricted settings** first, then enable Accessibility.
-4. Tap **Allow** to grant **Display over other apps** for instant lock prompts.
-5. Toggle the apps you want to lock.
+4. Toggle the apps you want to lock.
 
 ## Build from Source
 ```bash
