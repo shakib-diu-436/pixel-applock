@@ -10,7 +10,8 @@ A lightweight, clean App Lock for Android (Android 8.0+ / Pixel devices) support
   - 30 seconds / 1 minute / 5 minutes after exit
   - Until screen turns off
   - Custom timer (seconds or minutes)
-- **Self-Protected:** Opening Pixel AppLock itself requires your PIN or Fingerprint.
+- **Self-Protected:** Opening Pixel AppLock itself requires your PIN or Fingerprint, and auto-locks as soon as you leave it.
+- **Prevent Uninstall:** Optional Device Admin protection blocks uninstalling Pixel AppLock and automatically locks Settings.
 - **Searchable App List:** Quickly lock or unlock any installed app.
 
 ## Download

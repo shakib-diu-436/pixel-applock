@@ -1,5 +1,8 @@
 package com.shakib.applock;
 
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -15,6 +18,8 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.core.content.ContextCompat;
@@ -40,6 +45,18 @@ public class MainActivity extends AppCompatActivity {
     private AppAdapter adapter;
     private final List<AppAdapter.AppItem> allApps = new ArrayList<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private DevicePolicyManager devicePolicyManager;
+    private ComponentName adminComponent;
+    private boolean navigatingInternally = false;
+
+    private final ActivityResultLauncher<Intent> deviceAdminLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                navigatingInternally = false;
+                if (devicePolicyManager != null && devicePolicyManager.isAdminActive(adminComponent)) {
+                    ensureSettingsLocked();
+                }
+                refreshStatusUi();
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         prefs = new PrefManager(this);
+        devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        adminComponent = AppLockDeviceAdminReceiver.getComponentName(this);
         adapter = new AppAdapter((item, locked) -> {
             prefs.setPackageLocked(item.packageName, locked);
             updateLockedCount();
@@ -64,27 +83,33 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (!prefs.hasPin()) {
+            navigatingInternally = true;
             startActivity(new Intent(this, PinSetupActivity.class));
             return;
         }
         if (!LockState.isMainUnlocked() && !LockState.isLockScreenActive()) {
+            navigatingInternally = true;
             Intent lockIntent = new Intent(this, LockActivity.class);
             lockIntent.putExtra(LockActivity.EXTRA_FOR_MAIN, true);
             lockIntent.putExtra(LockActivity.EXTRA_TARGET_PACKAGE, getPackageName());
             startActivity(lockIntent);
             return;
         }
+        navigatingInternally = false;
         refreshStatusUi();
     }
 
     private void setupControls() {
         binding.btnChangePin.setOnClickListener(v -> {
+            navigatingInternally = true;
             Intent intent = new Intent(this, PinSetupActivity.class);
             intent.putExtra(PinSetupActivity.EXTRA_CHANGE_PIN, true);
             startActivity(intent);
         });
 
         binding.btnEnableAccessibility.setOnClickListener(v -> {
+            navigatingInternally = true;
+            LockState.markPackageUnlocked("com.android.settings");
             Toast.makeText(this, "Turn on \"Pixel AppLock Guard\"", Toast.LENGTH_LONG).show();
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         });
@@ -113,6 +138,7 @@ public class MainActivity extends AppCompatActivity {
         binding.tvRelockValue.setText(prefs.getRelockSummary());
         binding.rowRelockTiming.setOnClickListener(v -> showRelockOptionsDialog());
         binding.btnRelockTiming.setOnClickListener(v -> showRelockOptionsDialog());
+        bindPreventUninstallListener();
 
         binding.etSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -142,8 +168,66 @@ public class MainActivity extends AppCompatActivity {
             binding.btnEnableAccessibility.setText("Enable");
         }
 
+        boolean adminActive = devicePolicyManager != null && devicePolicyManager.isAdminActive(adminComponent);
+        binding.switchPreventUninstall.setOnCheckedChangeListener(null);
+        binding.switchPreventUninstall.setChecked(adminActive);
+        bindPreventUninstallListener();
+        binding.tvUninstallStatus.setText(
+                adminActive
+                        ? "Active: Uninstall blocked & Settings protected"
+                        : "Blocks uninstall via Device Admin & protects Settings"
+        );
+        binding.tvUninstallStatus.setTextColor(ContextCompat.getColor(
+                this, adminActive ? R.color.accent_teal : R.color.text_secondary
+        ));
+
         binding.tvRelockValue.setText(prefs.getRelockSummary());
         updateLockedCount();
+    }
+
+    private void bindPreventUninstallListener() {
+        binding.switchPreventUninstall.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                if (!devicePolicyManager.isAdminActive(adminComponent)) {
+                    navigatingInternally = true;
+                    Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                    intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent);
+                    intent.putExtra(
+                            DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                            "Prevents anyone from uninstalling Pixel AppLock without your PIN or Fingerprint."
+                    );
+                    deviceAdminLauncher.launch(intent);
+                } else {
+                    ensureSettingsLocked();
+                }
+            } else {
+                if (devicePolicyManager.isAdminActive(adminComponent)) {
+                    devicePolicyManager.removeActiveAdmin(adminComponent);
+                    Toast.makeText(
+                            this,
+                            "Uninstall protection disabled. You can now uninstall the app if needed.",
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+                refreshStatusUi();
+            }
+        });
+    }
+
+    private void ensureSettingsLocked() {
+        String settingsPkg = "com.android.settings";
+        if (!prefs.isPackageLocked(settingsPkg)) {
+            prefs.setPackageLocked(settingsPkg, true);
+            for (AppAdapter.AppItem item : allApps) {
+                if (settingsPkg.equals(item.packageName)) {
+                    item.locked = true;
+                    break;
+                }
+            }
+            applyFilter(binding.etSearch.getText() == null
+                    ? "" : binding.etSearch.getText().toString());
+            updateLockedCount();
+        }
     }
 
     private void showRelockOptionsDialog() {
@@ -311,6 +395,14 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         adapter.setItems(filtered);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations() && !navigatingInternally) {
+            LockState.setMainUnlocked(false);
+        }
     }
 
     @Override
